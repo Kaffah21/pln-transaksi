@@ -1,119 +1,218 @@
-<div x-data="{ open: false }" class="flex min-h-screen bg-gray-100">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Layout */
+.container {
+    display: flex;
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100vh;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 20px;
+    overflow-y: auto;
+    transition: transform 0.3s ease;
+    z-index: 1000;
+}
+
+/* Hidden sidebar */
+.sidebar.hide {
+    transform: translateX(-100%);
+}
+
+/* Logo */
+/* .sidebar img {
+    margin-bottom: 25px;
+} */
+
+/* Menu */
+.sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.sidebar a:hover {
+    /* background: #1e293b; */
+    color: #fff;
+}
+
+.sidebar a.active {
+    background: #2563eb;
+    color: #fff;
+}
+
+/* Section */
+.sidebar .section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    margin: 20px 0 10px;
+    color: #64748b;
+    letter-spacing: 1px;
+}
+
+.content {
+    flex: 1;
+    margin-left: 260px;
+    transition: margin 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Full width saat sidebar ditutup */
+.content.full {
+    margin-left: 0;
+}
+
+.navbar {
+    background: #f8fafc;
+    padding: 12px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.main {
+    padding: 20px;
+}
+
+button {
+    cursor: pointer;
+    padding: 6px 10px;
+    border: none;
+    background: none;
+}
+
+.dropdown {
+    position: relative;
+}
+
+.dropdown-menu {
+    position: absolute;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    display: none;
+    min-width: 150px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.dropdown:hover .dropdown-menu {
+    display: block;
+}
+
+.dropdown-menu a {
+    display: block;
+    padding: 10px;
+    text-decoration: none;
+    color: black;
+}
+
+.dropdown-menu a:hover {
+    background: #f1f5f9;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+    .content {
+        margin-left: 0;
+    }
+}
+</style>
+
+<div x-data="{ open: true }" class="container">
+
     <!-- Sidebar -->
-    <div :class="{'block': open, 'hidden': !open}" class="fixed inset-0 z-10 bg-gray-800 bg-opacity-50 sm:hidden" @click="open = false"></div>
-      <div :class="{'translate-x-0': open, '-translate-x-full': !open}" class="transition-transform transform fixed inset-y-0 left-0 w-64 bg-white border-r border-gray-200 z-20 sm:relative sm:translate-x-0">
-        <div class="flex items-center justify-between p-4 border-b border-gray-200">
-            <a href="{{ route('dashboard') }}" class="flex items-center space-x-2">
-                <img src="{{ asset('asset/logo.jpg') }}" alt="PLN Logo" class="h-16">
-            </a>
-            <button @click="open = false" class="text-gray-600 hover:text-red-500 transition duration-300 sm:hidden">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
+    <div :class="open ? 'sidebar' : 'sidebar hide'">
+        <a href="{{ route('dashboard') }}">
+            <img src="{{ asset('asset/icon.png') }}" width="100">
+        </a>
 
-        <div class="space-y-2 px-4 py-4">
-            <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 text-gray-800 font-semibold py-3 px-4 rounded-lg hover:bg-gray-200 transition duration-300">
-                <svg class="h-6 w-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h18M3 9h18M3 15h18M3 21h18"></path>
-                </svg>
-                <span>Dashboard</span>
-            </a>
+        <div class="section-title">Menu</div>
+        <a href="{{ route('dashboard') }}">Dashboard</a>
 
-            @if(Auth::user()->role === 'admin')
-                <a href="{{ route('admin.petugas.index') }}" class="flex items-center space-x-3 text-gray-800 font-semibold py-3 px-4 rounded-lg hover:bg-gray-200 transition duration-300">
-                    <svg class="h-6 w-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-8 0v2h3M9 20H4v-2a4 4 0 018 0v2H9zM12 11a4 4 0 100-8 4 4 0 000 8zM20 8a4 4 0 11-8 0"></path>
-                    </svg>
-                    <span>Petugas</span>
-                </a>
+        @if(Auth::user()->role === 'admin')
+            <div class="section-title">Admin</div>
+            <a href="{{ route('admin.petugas.index') }}">Petugas</a>
+            <a href="{{ route('tarif.index') }}">Jenis Tarif</a>
+        @endif
 
-                <a href="{{ route('tarif.index') }}" class="flex items-center space-x-3 text-gray-800 font-semibold py-3 px-4 rounded-lg hover:bg-gray-200 transition duration-300">
-                    <svg class="h-6 w-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                    </svg>
-                    <span>Jenis tarif</span>
-                </a>
-            @endif
-
-            <a href="{{ route('pelanggan.index') }}" class="flex items-center space-x-3 text-gray-800 font-semibold py-3 px-4 rounded-lg hover:bg-gray-200 transition duration-300">
-                <svg class="h-6 w-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 00-8 0v2M12 11a4 4 0 100-8 4 4 0 000 8z"></path>
-                </svg>
-                <span>Pelanggan</span>
-            </a>
-
-            <a href="{{ route('pemakaian.index')}}" class="flex items-center space-x-3 text-gray-800 font-semibold py-3 px-4 rounded-lg hover:bg-gray-200 transition duration-300">
-                <svg class="h-6 w-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M5 8h14"></path>
-                </svg>
-                <span>Pemakaian</span>
-            </a>
-
-            <a href="{{ route('laporan.list')}}" class="flex items-center space-x-3 text-gray-800 font-semibold py-3 px-4 rounded-lg hover:bg-gray-200 transition duration-300">
-                <svg class="h-6 w-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M5 8h14"></path>
-                </svg>
-                <span>Laporan</span>
-            </a>
-        </div>
-
-
+        <div class="section-title">Data</div>
+        <a href="{{ route('pelanggan.index') }}">Pelanggan</a>
+        <a href="{{ route('pemakaian.index')}}">Pemakaian</a>
+        <a href="{{ route('laporan.list')}}">Laporan</a>
     </div>
 
     <!-- Main Content -->
-    <div class="flex-1 flex flex-col">
-        <!-- Navbar -->
-        <nav class="bg-white border-b border-gray-100">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between items-center h-16">
-                    <div class="flex items-center">
-                        <button @click="open = !open" class="p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 sm:hidden">
-                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path :class="{'hidden': open, 'inline-flex': !open}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                                <path :class="{'hidden': !open, 'inline-flex': open}" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
+    <div :class="open ? 'content' : 'content full'">
 
-                    <div class="hidden sm:flex sm:items-center ml-auto">
-                        <x-dropdown align="right" width="48">
-                            <x-slot name="trigger">
-                                <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                                    <div class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-500 text-white text-sm font-semibold">
-                                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                    </div>
-                                </button>
-                            </x-slot>
+     <div class="navbar relative z-[9999] flex justify-between items-center">
 
-                            <x-slot name="content">
-                                <div class="px-4 py-2 text-sm text-gray-500">
-                                    <strong>Role:</strong> {{ Auth::user()->role }}
-                                </div>
-                                <x-dropdown-link :href="route('profile.edit')">
-                                    {{ __('Profile') }}
-                                </x-dropdown-link>
+    <!-- Sidebar toggle -->
+    <button @click="open = !open" class="text-xl">
+        ☰
+    </button>
 
-                                <!-- Authentication -->
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <x-dropdown-link :href="route('logout')"
-                                            onclick="event.preventDefault();
-                                                      this.closest('form').submit();">
-                                        {{ __('Log Out') }}
-                                    </x-dropdown-link>
-                                </form>
-                            </x-slot>
-                        </x-dropdown>
-                    </div>
-                </div>
-            </div>
-        </nav>
+    <div class="relative" x-data="{ dropdown: false }">
 
-        <!-- Content goes here -->
-        <div class="flex-1 p-6 ml-0 md:ml-24 transition-all duration-300 overflow-y-auto" id="main-content">
+        <button @click="dropdown = !dropdown"
+                class="w-9 h-9 flex items-center justify-center rounded-full bg-gray-600 text-white font-bold">
+            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+        </button>
+
+        <!-- Dropdown -->
+        <div x-show="dropdown"
+             @click.away="dropdown = false"
+             class="absolute right-0 mt-2 w-48 bg-white border rounded-lg shadow-xl z-[99999] overflow-hidden">
+
+            <!-- Info Role -->
+            <!-- <div class="px-4 py-2 text-sm text-gray-600 border-b">
+                Role: {{ Auth::user()->role }}
+            </div> -->
+
+            <!-- Profile -->
+            <a href="{{ route('profile.edit') }}"
+               class="block px-4 py-2 text-sm hover:bg-gray-100">
+                Profile
+            </a>
+
+            <!-- Logout -->
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit"
+                        class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+        <!-- Content -->
+        <div class="main">
             @yield('content')
         </div>
+
     </div>
 </div>
