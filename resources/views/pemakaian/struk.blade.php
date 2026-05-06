@@ -18,18 +18,18 @@
                     </thead>
                     <tbody>
                         @foreach ($tagihan as $t)
-                            <tr>
-                                <td>{{ $t->Tahun }}</td>
-                                <td>{{ \Carbon\Carbon::createFromFormat('m', $t->Bulan)->translatedFormat('F') }}</td>
-                                <td>{{ $t->JumlahPakai }} kWh</td>
-                                <td>Rp {{ number_format($t->BiayaPemakaian + $t->BiayaBebanPemakai, 0, ',', '.') }}</td>
-                            </tr>
+                        <tr>
+                            <td>{{ $t->Tahun }}</td>
+                            <td>{{ \Carbon\Carbon::createFromFormat('m', $t->Bulan)->translatedFormat('F') }}</td>
+                            <td>{{ $t->JumlahPakai }} kWh</td>
+                            <td>Rp {{ number_format($t->BiayaPemakaian + $t->BiayaBebanPemakai, 0, ',', '.') }}</td>
+                        </tr>
                         @endforeach
                     </tbody>
                 </table>
-                <p><strong>Total Tagihan:</strong> Rp {{ number_format($totalTagihan, 0, ',', '.') }}</p>
-                <p><strong>Dibayar:</strong> Rp {{ number_format($jumlahBayar, 0, ',', '.') }}</p>
-                <p><strong>Kembalian:</strong> Rp {{ number_format($kembalian, 0, ',', '.') }}</p>
+                <p><strong>Total Tagihan:</strong> Rp {{ rupiahFormat($totalTagihan) }}</p>
+                <p><strong>Dibayar:</strong> Rp {{ rupiahFormat($jumlahBayar) }}</p>
+                <p><strong>Kembalian:</strong> Rp {{ rupiahFormat($kembalian) }}</p>
 
                 <div class="mt-6">
                     <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded">

@@ -1,123 +1,167 @@
 <x-app-layout>
-@section('content')
-<div class="py-12">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <div class="bg-white overflow-hidden shadow-md rounded-lg mx-auto">
-            <div class="bg-gray-100 p-4 flex justify-between items-center">
-                <h1 class="text-3xl font-bold">Laporan</h1>
-            </div>
-            <div class="bg-gray-100 p-4 flex justify-between items-center">
-                <div class="w-full mt-2">
-                    <form action="{{ route('laporan.list') }}" method="GET" class="flex flex-wrap gap-4 items-center">
-                        <!-- Input No Kontrol -->
-                        <div class="relative">
-                            <input type="text" name="no_kontrol" placeholder="Cari NoKontrol"
-                                value="{{ request('no_kontrol') }}"
-                                class="px-4 py-2 border border-gray-300 rounded-md pr-10 focus:ring focus:ring-blue-200">
-                            <svg class="w-5 h-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2"
-                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M15 15l5 5m-5-5a7 7 0 1 0-10 0 7 7 0 0 0 10 0z" />
-                            </svg>
-                        </div>
+  @section('content')
 
-                        <!-- Bulan -->
-                        <select name="bulan" class="px-3 py-2 border rounded-md">
-                            <option value="">Semua Bulan</option>
-                            @for ($i = 1; $i <= 12; $i++)
-                                <option value="{{ $i }}" {{ request('bulan') == $i ? 'selected' : '' }}>
-                                    {{ DateTime::createFromFormat('!m', $i)->format('F') }}
-                                </option>
-                            @endfor
-                        </select>
+<div class="p-3 sm:p-6 relative z-0">
 
-                        <!-- Tahun -->
-                        <select name="tahun" class="px-3 py-2 border rounded-md">
-                            <option value="">Semua Tahun</option>
-                            @for ($year = now()->year; $year >= 2020; $year--)
-                                <option value="{{ $year }}" {{ request('tahun') == $year ? 'selected' : '' }}>
-                                    {{ $year }}
-                                </option>
-                            @endfor
-                        </select>
+    <!-- HEADER -->
+    <div class="flex flex-col gap-2 mb-5">
+        <h1 class="text-lg sm:text-2xl font-semibold text-gray-800">
+            Laporan
+        </h1>
+    </div>
 
-                        <!-- Filter Status -->
-                        <select name="status" class="px-3 py-2 border rounded-md">
-                            <option value="">Semua Status</option>
-                            <option value="Lunas" {{ request('status') == 'Lunas' ? 'selected' : '' }}>Lunas</option>
-                            <option value="Belum Bayar" {{ request('status') == 'Belum Bayar' ? 'selected' : '' }}>Belum Bayar</option>
-                        </select>
+    <!-- FILTER CARD -->
+    <div class="bg-white rounded-xl shadow border p-3 sm:p-4 mb-5">
 
-                        <!-- Tombol Filter -->
-                        <button type="submit"
-                            class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition">
-                            Filter
-                        </button>
+        <form action="{{ route('laporan.list') }}" method="GET"
+            class="flex flex-col gap-3">
 
-                        <!-- Tombol Export PDF -->
-                        <a href="{{ route('laporan.exportpdf', ['bulan' => request('bulan'), 'tahun' => request('tahun'), 'status' => request('status')]) }}"
-                            target="_blank"
-                            class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md flex items-center gap-2 transition">
-                            <i class="fas fa-file-pdf"></i>
-                            Export PDF
-                        </a>
-                    </form>
-                </div>
+            <!-- SEARCH -->
+            <div class="relative w-full">
+                <input type="text"
+                    name="no_kontrol"
+                    placeholder="Cari No Kontrol..."
+                    value="{{ request('no_kontrol') }}"
+                    class="w-full pl-4 pr-10 py-3 border rounded-lg
+                           text-sm sm:text-base
+                           focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+                <svg class="w-5 h-5 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2"
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-width="2"
+                        d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z" />
+                </svg>
             </div>
 
-            <div class="p-6 w-full overflow-x-auto">
-                @if ($pemakaians->isEmpty())
-                    <div class="text-center text-gray-500 mt-4">
-                        <img src="{{ asset('asset/data-kosong.jpg') }}" alt="Data Kosong"
-                            class="mx-auto mt-2 w-64 h-auto">
-                    </div>
-                @else
-                <table class="table-auto w-full divide-y divide-gray-200 mx-auto">
-                    <thead>
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tahun</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Bulan</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No Kontrol</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jumlah Pakai (kWh)</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Biaya Beban (Rp)</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Biaya Pemakaian (Rp)</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        @foreach ($pemakaians as $index => $pemakaian)
-                            <tr>
-                                <td class="px-6 py-4 whitespace-nowrap text-gray-700">{{ $loop->iteration }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-gray-700">{{ $pemakaian->Tahun }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-gray-700">
-                                    {{ \Carbon\Carbon::createFromFormat('m', $pemakaian->Bulan)->translatedFormat('F') }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-gray-700">{{ $pemakaian->NoKontrol }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-gray-700">{{ $pemakaian->JumlahPakai }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-gray-700">Rp {{ number_format($pemakaian->BiayaBebanPemakai, 2, ',', '.') }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-gray-700">Rp {{ number_format($pemakaian->BiayaPemakaian, 2, ',', '.') }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    @if ($pemakaian->Status == 'Lunas')
-                                        <span class="px-3 py-1 text-xs font-semibold text-green-700 bg-green-200 rounded-full">Lunas</span>
-                                    @else
-                                        <span class="px-3 py-1 text-xs font-semibold text-red-700 bg-red-200 rounded-full">Belum Bayar</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-                @endif
+            <!-- FILTER GRID (RESPONSIVE) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
 
-                {{-- Pagination --}}
-                <div>{{ $pemakaians->links() }}</div>
+                <select name="bulan"
+                    class="w-full px-3 py-3 border rounded-lg text-sm sm:text-base">
+                    <option value="">Bulan</option>
+                    @for ($i = 1; $i <= 12; $i++)
+                        <option value="{{ $i }}" {{ request('bulan') == $i ? 'selected' : '' }}>
+                            {{ DateTime::createFromFormat('!m', $i)->format('F') }}
+                        </option>
+                    @endfor
+                </select>
+
+                <select name="tahun"
+                    class="w-full px-3 py-3 border rounded-lg text-sm sm:text-base">
+                    <option value="">Tahun</option>
+                    @for ($year = now()->year; $year >= 2020; $year--)
+                        <option value="{{ $year }}" {{ request('tahun') == $year ? 'selected' : '' }}>
+                            {{ $year }}
+                        </option>
+                    @endfor
+                </select>
+
+                <select name="status"
+                    class="w-full px-3 py-3 border rounded-lg text-sm sm:text-base">
+                    <option value="">Status</option>
+                    <option value="Lunas" {{ request('status') == 'Lunas' ? 'selected' : '' }}>Lunas</option>
+                    <option value="Belum Bayar" {{ request('status') == 'Belum Bayar' ? 'selected' : '' }}>Belum Bayar</option>
+                </select>
+
             </div>
+
+            <!-- BUTTONS -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-1">
+
+                <button type="submit"
+                    class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg text-sm sm:text-base transition">
+                    Filter
+                </button>
+
+                <a href="{{ route('laporan.exportpdf', [
+                        'bulan' => request('bulan'),
+                        'tahun' => request('tahun'),
+                        'status' => request('status')
+                    ]) }}"
+                    target="_blank"
+                    class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg text-center text-sm sm:text-base transition">
+                    Export PDF
+                </a>
+
+            </div>
+
+        </form>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="bg-white rounded-xl shadow border overflow-hidden">
+
+        @if ($pemakaians->isEmpty())
+
+            <div class="text-center text-gray-500 p-6 sm:p-10">
+                <img src="{{ asset('asset/data-kosong.jpg') }}"
+                    class="mx-auto w-32 sm:w-64 mb-4">
+                <p class="text-sm sm:text-base">Tidak ada data</p>
+            </div>
+
+        @else
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full min-w-[800px] text-xs sm:text-sm text-gray-700">
+
+                <thead class="bg-gray-50 text-[10px] sm:text-xs uppercase text-gray-500">
+                    <tr>
+                        <th class="px-3 py-3 text-left">No</th>
+                        <th class="px-3 py-3 text-left">Tahun</th>
+                        <th class="px-3 py-3 text-left">Bulan</th>
+                        <th class="px-3 py-3 text-left">No Kontrol</th>
+                        <th class="px-3 py-3 text-left">Pakai</th>
+                        <th class="px-3 py-3 text-left">Beban</th>
+                        <th class="px-3 py-3 text-left">Pemakaian</th>
+                        <th class="px-3 py-3 text-left">Status</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y">
+
+                    @foreach ($pemakaians as $pemakaian)
+                    <tr class="hover:bg-gray-50">
+
+                        <td class="px-3 py-3">{{ $loop->iteration }}</td>
+                        <td class="px-3 py-3">{{ $pemakaian->Tahun }}</td>
+                        <td class="px-3 py-3">
+                            {{ \Carbon\Carbon::createFromFormat('m', $pemakaian->Bulan)->translatedFormat('F') }}
+                        </td>
+                        <td class="px-3 py-3 font-medium">{{ $pemakaian->NoKontrol }}</td>
+                        <td class="px-3 py-3">{{ $pemakaian->JumlahPakai }}</td>
+                        <td class="px-3 py-3">Rp {{ rupiahFormat($pemakaian->BiayaBebanPemakai) }}</td>
+                        <td class="px-3 py-3">Rp {{ rupiahFormat($pemakaian->BiayaPemakaian) }}</td>
+
+                        <td class="px-3 py-3">
+                            @if ($pemakaian->Status == 'Lunas')
+                                <span class="px-2 py-1 text-[10px] sm:text-xs bg-green-100 text-green-700 rounded-full">
+                                    Lunas
+                                </span>
+                            @else
+                                <span class="px-2 py-1 text-[10px] sm:text-xs bg-red-100 text-red-700 rounded-full">
+                                    Belum
+                                </span>
+                            @endif
+                        </td>
+
+                    </tr>
+                    @endforeach
+
+                </tbody>
+            </table>
+
         </div>
+        @endif
+
+        <div class="p-3 sm:p-4 flex justify-center sm:justify-end">
+            {{ $pemakaians->links() }}
+        </div>
+
     </div>
 </div>
-    @endsection
+
+@endsection
     <script src="https://kit.fontawesome.com/YOUR_KIT_CODE.js" crossorigin="anonymous"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
