@@ -25,13 +25,13 @@
                         <svg class="w-5 h-5 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-width="2"
-                                d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                                d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z" />
                         </svg>
                     </div>
                 </form>
 
                 <a href="{{ route('pemakaian.create') }}"
-                   class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
                     + Tambah
                 </a>
 
@@ -70,18 +70,18 @@
                         <td class="px-4 py-3 font-medium">{{ $pemakaian->NoKontrol }}</td>
 
                         <td class="px-4 py-3">{{ $pemakaian->JumlahPakai }}</td>
-                        <td class="px-4 py-3">Rp {{ number_format($pemakaian->BiayaBebanPemakai,0,',','.') }}</td>
-                        <td class="px-4 py-3">Rp {{ number_format($pemakaian->BiayaPemakaian,0,',','.') }}</td>
+                        <td class="px-4 py-3">Rp {{ rupiahFormat($pemakaian->BiayaBebanPemakai) }}</td>
+                        <td class="px-4 py-3">Rp {{ rupiahFormat($pemakaian->BiayaPemakaian) }}</td>
 
                         <td class="px-4 py-3">
                             @if ($pemakaian->Status == 'Lunas')
-                                <span class="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full">
-                                    Lunas
-                                </span>
+                            <span class="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full">
+                                Lunas
+                            </span>
                             @else
-                                <span class="px-2 py-1 text-xs bg-red-100 text-red-700 rounded-full">
-                                    Belum
-                                </span>
+                            <span class="px-2 py-1 text-xs bg-red-100 text-red-700 rounded-full">
+                                Belum
+                            </span>
                             @endif
                         </td>
 
@@ -98,15 +98,15 @@
                                 class="hidden absolute right-0 mt-2 w-44 bg-white border rounded-lg shadow-xl z-[99999]">
 
                                 @if ($pemakaian->Status != 'Lunas')
-                                    <a href="{{ route('pemakaian.edit', $pemakaian) }}"
-                                       class="block px-4 py-2 hover:bg-gray-100">
-                                        Edit
-                                    </a>
+                                <a href="{{ route('pemakaian.edit', $pemakaian) }}"
+                                    class="block px-4 py-2 hover:bg-gray-100">
+                                    Edit
+                                </a>
                                 @endif
 
                                 <form action="{{ route('pemakaian.destroy', $pemakaian) }}"
-                                      method="POST"
-                                      onsubmit="return confirm('Hapus data?')">
+                                    method="POST"
+                                    onsubmit="return confirm('Hapus data?')">
                                     @csrf
                                     @method('DELETE')
                                     <button class="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100">
@@ -115,10 +115,10 @@
                                 </form>
 
                                 @if ($pemakaian->Status != 'Lunas')
-                                    <a href="{{ route('pembayaran', ['no_kontrol' => $pemakaian->NoKontrol]) }}"
-                                       class="block px-4 py-2 text-green-600 hover:bg-gray-100">
-                                        Bayar
-                                    </a>
+                                <a href="{{ route('pembayaran', ['no_kontrol' => $pemakaian->NoKontrol]) }}"
+                                    class="block px-4 py-2 text-green-600 hover:bg-gray-100">
+                                    Bayar
+                                </a>
                                 @endif
 
                             </div>
@@ -151,7 +151,7 @@
             document.getElementById('dropdown-' + id).classList.toggle('hidden');
         }
 
-        document.addEventListener('click', function () {
+        document.addEventListener('click', function() {
             document.querySelectorAll('[id^="dropdown-"]').forEach(el => {
                 el.classList.add('hidden');
             });

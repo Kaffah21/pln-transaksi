@@ -1,133 +1,241 @@
 <x-app-layout>
-    @section('content')
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-md rounded-lg">
-                <div class="bg-gray-100 p-4 flex justify-between items-center">
-                    <h1 class="text-3xl font-bold">Daftar petugas</h1>
-                    <a href="{{ route('admin.petugas.create') }}" class="text-white px-4 py-2 rounded-md hover:bg-blue-600 flex items-center" style="background: #07acea">
-                        <i class="fas fa-plus fs-2 mr-2"></i> Tambah petugas
-                    </a>
-                </div>
+@section('content')
 
-                <div class="p-6">
-                    @if (session('success'))
-                        <div class="bg-green-100 text-green-800 p-4 rounded-md mb-4">{{ session('success') }}</div>
-                    @endif
+<div class="p-4 sm:p-6 relative z-0">
 
-                    @if ($users->isEmpty())
-                        <div class="text-center text-gray-500 mt-4">
-                            {{-- <img src="{{ asset('asset/data-kosong.jpg') }}" alt="Data Kosong"
-                                class="mx-auto mt-2 w-64 h-auto"> --}}
-                                <h3>Data kosong</h3>
-                        </div>
-                    @else
-                        <table class="table-auto w-full divide-y divide-gray-200">
-                            <thead>
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">email</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                @foreach ($users as $index =>$petugas)
-                                    <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-gray-700">{{ $loop -> iteration }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-gray-700">{{ $petugas->name }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-gray-700">{{ $petugas->email }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-gray-700">{{ $petugas->role }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-gray-700">
-                                            <div class="relative inline-block text-left">
-                                                <!-- Tombol titik tiga -->
-                                                <button type="button"
-                                                    class="p-2 bg-white border-none rounded-md text-gray-700 hover:bg-gray-100 focus:outline-none"
-                                                    data-dropdown-id="dropdown-{{ $petugas->id }}">
-                                                    <i class="fas fa-ellipsis-v"></i>
-                                                </button>
-                                        
-                                                <!-- Dropdown menu -->
-                                                <div id="dropdown-{{ $petugas->id }}"
-                                                    class="hidden absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50">
-                                                    <div class="py-1" role="menu" aria-orientation="vertical" aria-labelledby="options-menu">
-                                                        <a href="{{ route('admin.petugas.edit', $petugas->id) }}"
-                                                            class="text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100" role="menuitem">Edit</a>
-                                                        <form action="{{ route('admin.petugas.destroy', $petugas->id) }}" method="POST" class="inline">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit"
-                                                                class="text-red-500 block w-full text-left px-4 py-2 text-sm hover:bg-red-100"
-                                                                role="menuitem"
-                                                                onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
-                                                        </form>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+    <!-- HEADER -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-3">
 
-                        {{-- Pagination --}}
-                        <div class="mt-4">
-                            {{ $users->links() }}
-                        </div>
-                    @endif
-                </div>
-            </div>
-        </div>
+        <h1 class="text-xl sm:text-2xl font-semibold text-gray-800">
+            Daftar Petugas
+        </h1>
+
+        <a href="{{ route('admin.petugas.create') }}"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm sm:text-base">
+            + Tambah
+        </a>
+
     </div>
-    @endsection
 
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- CONTAINER -->
+    <div class="bg-white rounded-xl shadow border overflow-hidden">
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const dropdownButtons = document.querySelectorAll('[data-dropdown-id]');
-            let activeDropdown = null;
+        <div class="p-4">
 
-            dropdownButtons.forEach(button => {
-                button.addEventListener('click', function (event) {
-                    event.stopPropagation();
-                    const targetId = this.getAttribute('data-dropdown-id');
-                    const targetDropdown = document.getElementById(targetId);
+            @if (session('success'))
+                <div class="bg-green-100 text-green-700 px-4 py-2 rounded-lg mb-4 text-sm">
+                    {{ session('success') }}
+                </div>
+            @endif
 
-                    document.querySelectorAll('[id^="dropdown-"]').forEach(dropdown => {
-                        if (dropdown !== targetDropdown) {
-                            dropdown.classList.add('hidden');
-                        }
-                    });
+            @if ($users->isEmpty())
 
-                    const isHidden = targetDropdown.classList.contains('hidden');
-                    targetDropdown.classList.toggle('hidden', !isHidden);
+                <div class="text-center text-gray-500 py-10">
+                    Data kosong
+                </div>
 
-                    // Check if dropdown is near the bottom of the viewport
-                    const rect = targetDropdown.getBoundingClientRect();
-                    const viewportHeight = window.innerHeight;
-                    if (rect.bottom > viewportHeight) {
-                        targetDropdown.style.bottom = '100%';
-                        targetDropdown.style.top = 'auto';
-                    } else {
-                        targetDropdown.style.top = '100%';
-                        targetDropdown.style.bottom = 'auto';
-                    }
+            @else
 
-                    activeDropdown = isHidden ? targetDropdown : null;
-                });
-            });
+            <!-- ================= MOBILE CARD ================= -->
+            <div class="grid gap-4 sm:hidden">
 
-            document.addEventListener('click', function () {
-                if (activeDropdown) {
-                    activeDropdown.classList.add('hidden');
-                    activeDropdown = null;
-                }
-            });
-        });
-    </script>
-    
+                @foreach ($users as $petugas)
+                <div class="border rounded-xl p-4 shadow-sm bg-white">
+
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-semibold text-gray-800">
+                                {{ $petugas->name }}
+                            </p>
+                            <p class="text-sm text-gray-500">
+                                {{ $petugas->email }}
+                            </p>
+                        </div>
+
+                        <button onclick="toggleDropdown(event, {{ $petugas->id }})"
+                            class="text-xl text-gray-600">
+                            ⋮
+                        </button>
+                    </div>
+
+                    <div class="flex justify-between mt-2 items-center">
+                        <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                            {{ $petugas->role }}
+                        </span>
+
+                        <span class="text-xs text-gray-400">
+                            #{{ $loop->iteration }}
+                        </span>
+                    </div>
+
+                    <!-- DROPDOWN MOBILE -->
+                    <div id="dropdown-{{ $petugas->id }}"
+                        data-dropdown
+                        class="hidden fixed right-4 mt-2 w-44 bg-white border rounded-lg shadow-xl z-[99999]">
+
+                        <a href="{{ route('admin.petugas.edit', $petugas->id) }}"
+                            class="block px-4 py-2 hover:bg-gray-100">
+                            Edit
+                        </a>
+
+                        <form action="{{ route('admin.petugas.destroy', $petugas->id) }}"
+                            method="POST"
+                            onsubmit="return confirm('Yakin ingin menghapus?')">
+                            @csrf
+                            @method('DELETE')
+
+                            <button class="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100">
+                                Hapus
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+                @endforeach
+
+            </div>
+
+            <!-- ================= DESKTOP TABLE ================= -->
+            <div class="hidden sm:block overflow-x-auto">
+
+                <table class="w-full text-sm text-gray-700">
+
+                    <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+                        <tr>
+                            <th class="px-4 py-3 text-left">No</th>
+                            <th class="px-4 py-3 text-left">Nama</th>
+                            <th class="px-4 py-3 text-left">Email</th>
+                            <th class="px-4 py-3 text-left">Role</th>
+                            <th class="px-4 py-3 text-left">Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y">
+
+                        @foreach ($users as $petugas)
+                        <tr class="hover:bg-gray-50 transition">
+
+                            <td class="px-4 py-3">
+                                {{ ($users->currentPage() - 1) * $users->perPage() + $loop->iteration }}
+                            </td>
+
+                            <td class="px-4 py-3 font-medium">
+                                {{ $petugas->name }}
+                            </td>
+
+                            <td class="px-4 py-3">
+                                {{ $petugas->email }}
+                            </td>
+
+                            <td class="px-4 py-3">
+                                <span class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-full">
+                                    {{ $petugas->role }}
+                                </span>
+                            </td>
+
+                            <td class="px-4 py-3 relative">
+
+                              <button
+    onclick="toggleDropdown(event, {{ $petugas->id }}, this)"
+    class="text-gray-600 hover:text-black">
+    ⋮
+</button>
+
+                                <!-- DROPDOWN DESKTOP -->
+                                <div id="dropdown-{{ $petugas->id }}"
+                                    data-dropdown
+                                    class="hidden fixed right-6 mt-2 w-44 bg-white border rounded-lg shadow-xl z-[99999]">
+
+                                    <a href="{{ route('admin.petugas.edit', $petugas->id) }}"
+                                        class="block px-4 py-2 hover:bg-gray-100">
+                                        Edit
+                                    </a>
+
+                                    <form action="{{ route('admin.petugas.destroy', $petugas->id) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus?')">
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button class="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100">
+                                            Hapus
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                        @endforeach
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            @endif
+
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="p-4 flex justify-center sm:justify-end">
+            {{ $users->links() }}
+        </div>
+
+    </div>
+
+</div>
+
+@endsection
+
+
+<!-- ================= DROPDOWN SCRIPT FIX TOTAL ================= -->
+<script>
+let activeDropdown = null;
+
+function toggleDropdown(event, id, button) {
+    event.stopPropagation();
+
+    // tutup semua dropdown
+    document.querySelectorAll('.dropdown-floating').forEach(el => {
+        el.remove();
+    });
+
+    const rect = button.getBoundingClientRect();
+
+    const dropdown = document.createElement('div');
+    dropdown.className = 'dropdown-floating fixed w-44 bg-white border rounded-lg shadow-xl z-[99999]';
+
+    dropdown.style.top = (rect.bottom + window.scrollY) + 'px';
+    dropdown.style.left = (rect.right - 176) + 'px'; // 176 = width dropdown
+
+    dropdown.innerHTML = `
+        <a href="/admin/petugas/${id}/edit"
+           class="block px-4 py-2 hover:bg-gray-100">
+           Edit
+        </a>
+
+        <form method="POST" action="/admin/petugas/${id}" onsubmit="return confirm('Yakin ingin menghapus?')">
+            @csrf
+            @method('DELETE')
+            <button class="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100">
+                Hapus
+            </button>
+        </form>
+    `;
+
+    document.body.appendChild(dropdown);
+
+    activeDropdown = dropdown;
+}
+
+// klik luar → tutup
+document.addEventListener('click', function () {
+    document.querySelectorAll('.dropdown-floating').forEach(el => el.remove());
+});
+</script>
+
 </x-app-layout>

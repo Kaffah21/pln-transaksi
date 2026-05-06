@@ -3,214 +3,177 @@
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white shadow-lg rounded-xl overflow-hidden">
+
                 <div class="bg-gradient-to-r from-gray-100 to-gray-200 p-5">
                     <h3 class="text-2xl font-semibold text-gray-800">Tambah Pemakaian Listrik</h3>
                 </div>
+
                 <div class="p-6">
+
                     @if ($errors->any())
-                    <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
-                        <strong class="font-bold">Ups!</strong>
-                        <span class="block text-sm">Ada kesalahan saat input data:</span>
-                    </div>
+                        <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+                            <strong class="font-bold">Ups!</strong>
+                            <span class="block text-sm">Ada kesalahan saat input data:</span>
+                        </div>
                     @endif
+
                     <form action="{{ route('pemakaian.store') }}" method="POST">
                         @csrf
+
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                            <!-- Pelanggan -->
                             <div>
-                                <label for="NoKontrol" class="block text-gray-700 font-medium mb-2">Pelanggan</label>
+                                <label class="block text-gray-700 font-medium mb-2">Pelanggan</label>
                                 <select name="NoKontrol" id="NoKontrol" required
-                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg">
                                     <option value="">Pilih Pelanggan</option>
                                     @foreach ($pelanggans as $pelanggan)
-                                    <option value="{{ $pelanggan->NoKontrol }}"
-                                        {{ old('NoKontrol') == $pelanggan->NoKontrol ? 'selected' : '' }}>
-                                        {{ $pelanggan->Nama }} - {{ $pelanggan->NoKontrol }}
-                                    </option>
+                                        <option value="{{ $pelanggan->NoKontrol }}">
+                                            {{ $pelanggan->Nama }} - {{ $pelanggan->NoKontrol }}
+                                        </option>
                                     @endforeach
                                 </select>
                             </div>
 
+                            <!-- Tahun -->
                             <div>
-                                <label for="Tahun" class="block text-gray-700 font-medium mb-2">Tahun</label>
-                                <select name="Tahun" required
-                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                <label class="block text-gray-700 font-medium mb-2">Tahun</label>
+                                <select name="Tahun" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
                                     @for ($year = date('Y'); $year >= 2020; $year--)
-                                    <option value="{{ $year }}"
-                                        {{ old('Tahun') == $year ? 'selected' : '' }}>{{ $year }}</option>
+                                        <option value="{{ $year }}">{{ $year }}</option>
                                     @endfor
                                 </select>
                             </div>
 
+                            <!-- Bulan -->
                             <div>
-                                <label for="Bulan" class="block text-gray-700 font-medium mb-2">Bulan</label>
-                                <select name="Bulan" required
-                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                <label class="block text-gray-700 font-medium mb-2">Bulan</label>
+                                <select name="Bulan" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
                                     @for ($month = 1; $month <= 12; $month++)
-                                        <option value="{{ $month }}"
-                                        {{ old('Bulan') == $month ? 'selected' : '' }}>
-                                        {{ DateTime::createFromFormat('!m', $month)->format('F') }}
+                                        <option value="{{ $month }}">
+                                            {{ DateTime::createFromFormat('!m', $month)->format('F') }}
                                         </option>
-                                        @endfor
+                                    @endfor
                                 </select>
                             </div>
 
+                            <!-- Meter Awal -->
                             <div>
-                                <label for="MeterAwal" class="block text-gray-700 font-medium mb-2">Meter Awal</label>
-                                <input type="number" name="MeterAwal" id="MeterAwal" required readonly>
+                                <label class="block text-gray-700 font-medium mb-2">Meter Awal</label>
+                                <input type="number" id="MeterAwal" name="MeterAwal" readonly
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg">
                             </div>
 
+                            <!-- Meter Akhir -->
                             <div>
-                                <label for="MeterAkhir" class="block text-gray-700 font-medium mb-2">Meter Akhir</label>
-                                <input type="number" name="MeterAkhir" id="MeterAkhir" required
-                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                <label class="block text-gray-700 font-medium mb-2">Meter Akhir</label>
+                                <input type="number" id="MeterAkhir" name="MeterAkhir"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg">
                             </div>
 
+                            <!-- Jumlah Pakai -->
                             <div>
-                                <label for="JumlahPakai" class="block text-gray-700 font-medium mb-2">Jumlah
-                                    Pakai</label>
-                                <input type="number" name="JumlahPakai" id="JumlahPakai" readonly
-                                    class="w-full px-4 py-2 border border-gray-300 bg-gray-100 rounded-lg shadow-sm">
+                                <label class="block text-gray-700 font-medium mb-2">Jumlah Pakai</label>
+                                <input type="number" id="JumlahPakai" name="JumlahPakai" readonly
+                                    class="w-full px-4 py-2 border border-gray-300 bg-gray-100 rounded-lg">
                             </div>
 
+                            <!-- Biaya Beban -->
                             <div>
-                                <label for="BiayaBebanPemakai" class="block text-gray-700 font-medium mb-2">Biaya
-                                    Beban</label>
-                                <input type="number" step="0.01" name="BiayaBebanPemakai" id="BiayaBebanPemakai"
-                                    value="{{ old('NoKontrol') ? $biayaBeban : '' }}" readonly
-                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                <label class="block text-gray-700 font-medium mb-2">Biaya Beban</label>
+                                <input type="text" id="BiayaBebanPemakai" name="BiayaBebanPemakai" readonly
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg">
                             </div>
 
+                            <!-- Biaya Pemakaian -->
                             <div>
-                                <label for="BiayaPemakaian" class="block text-gray-700 font-medium mb-2">Biaya
-                                    Pemakaian</label>
-                                <input type="number" step="0.01" name="BiayaPemakaian" id="BiayaPemakaian" readonly
-                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                <label class="block text-gray-700 font-medium mb-2">Biaya Pemakaian</label>
+                                <input type="text" id="BiayaPemakaian" name="BiayaPemakaian" readonly
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg">
                             </div>
+
                         </div>
 
+                        <!-- Button -->
                         <div class="flex justify-between mt-8">
                             <a href="{{ route('pemakaian.index') }}"
-                                class="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg shadow-md hover:bg-gray-400 transition duration-300 ease-in-out transform hover:scale-105">
-                                Batal
-                            </a>
+                                class="bg-gray-300 px-4 py-2 rounded-lg">Batal</a>
+
                             <button type="submit"
-                                class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-300 focus:outline-none transition duration-300 ease-in-out transform hover:scale-105">
+                                class="bg-blue-600 text-white px-4 py-2 rounded-lg">
                                 Simpan
                             </button>
                         </div>
+
                     </form>
                 </div>
-
             </div>
         </div>
     </div>
 
-    <!-- Script untuk Menghitung Jumlah Pakai -->
+    <!-- SCRIPT -->
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
+
             const meterAwal = document.getElementById('MeterAwal');
             const meterAkhir = document.getElementById('MeterAkhir');
             const jumlahPakai = document.getElementById('JumlahPakai');
-            const noKontrolSelect = document.getElementById('NoKontrol');
+
             const biayaBebanInput = document.getElementById('BiayaBebanPemakai');
             const biayaPemakaianInput = document.getElementById('BiayaPemakaian');
-            const tahunSelect = document.querySelector('select[name="Tahun"]');
-            const bulanSelect = document.querySelector('select[name="Bulan"]');
-            noKontrolSelect.addEventListener('change', updateBulanTerpakai);
-            tahunSelect.addEventListener('change', updateBulanTerpakai);
 
+            const noKontrol = document.getElementById('NoKontrol');
+            const tahun = document.querySelector('select[name="Tahun"]');
+            const bulan = document.querySelector('select[name="Bulan"]');
 
-            function updateBulanTerpakai() {
-                const noKontrol = noKontrolSelect.value;
-                const tahun = tahunSelect.value;
-
-                if (noKontrol && tahun) {
-                    fetch(`/get-bulan-terpakai?NoKontrol=${noKontrol}&Tahun=${tahun}`)
-                        .then(response => response.json())
-                        .then(data => {
-                            const bulanTerpakai = data.map(Number);
-                            Array.from(bulanSelect.options).forEach(option => {
-                                const bulanVal = parseInt(option.value);
-                                if (bulanTerpakai.includes(bulanVal)) {
-                                    option.disabled = true;
-                                    option.textContent = `${option.textContent.replace(' (sudah terisi)', '')} (sudah terisi)`;
-                                } else {
-                                    option.disabled = false;
-                                    option.textContent = option.textContent.replace(' (sudah terisi)', '');
-                                }
-                            });
-                        })
-                        .catch(error => console.error('Gagal mengambil data bulan terpakai:', error));
-                }
+            function formatAngka(value) {
+                return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
             }
 
-
-            function ambilMeterAwal() {
-                const noKontrol = noKontrolSelect.value;
-                const tahun = tahunSelect.value;
-                const bulan = bulanSelect.value;
-
-                if (noKontrol && tahun && bulan) {
-                    fetch(`/get-meter-awal?NoKontrol=${noKontrol}&Tahun=${tahun}&Bulan=${bulan}`)
-                        .then(response => response.json())
-                        .then(data => {
-                            meterAwal.value = data.meter_akhir;
-                            hitungJumlahPakai();
-                        })
-                        .catch(error => {
-                            console.error('Gagal mengambil meter akhir bulan sebelumnya:', error);
-                            meterAwal.value = 0;
-                            hitungJumlahPakai();
-                        });
-                }
+            function cleanNumber(value) {
+                return parseFloat(value.replace(/\./g, '')) || 0;
             }
 
-            // Trigger saat salah satu berubah
-            noKontrolSelect.addEventListener('change', ambilMeterAwal);
-            tahunSelect.addEventListener('change', ambilMeterAwal);
-            bulanSelect.addEventListener('change', ambilMeterAwal);
-
-
-            function hitungJumlahPakai() {
+            function hitung() {
                 const awal = parseFloat(meterAwal.value) || 0;
                 const akhir = parseFloat(meterAkhir.value) || 0;
-                const hasil = akhir - awal;
-                const pakai = hasil > 0 ? hasil : 0;
-                jumlahPakai.value = pakai;
-                hitungBiayaPemakaian(); // Hitung ulang biaya pemakaian
+
+                const pakai = akhir - awal;
+                jumlahPakai.value = pakai > 0 ? pakai : 0;
+
+                const biayaBeban = cleanNumber(biayaBebanInput.value);
+                const total = jumlahPakai.value * biayaBeban;
+
+                biayaPemakaianInput.value = formatAngka(total);
             }
 
-            function hitungBiayaPemakaian() {
-                const pakai = parseFloat(jumlahPakai.value) || 0;
-                const biayaBeban = parseFloat(biayaBebanInput.value) || 0;
-                biayaPemakaianInput.value = (pakai * biayaBeban).toFixed(2);
-            }
+            meterAkhir.addEventListener('input', hitung);
 
-            meterAwal.addEventListener('input', hitungJumlahPakai);
-            meterAkhir.addEventListener('input', hitungJumlahPakai);
-            biayaBebanInput.addEventListener('input', hitungBiayaPemakaian);
-
-            noKontrolSelect.addEventListener('change', function() {
-                const noKontrol = this.value;
-
-                if (noKontrol) {
-                    fetch(`/get-tarif/${noKontrol}`)
-                        .then(response => response.json())
-                        .then(data => {
-                            biayaBebanInput.value = data.biaya_beban;
-                            hitungBiayaPemakaian(); // update setelah tarif diambil
-                        })
-                        .catch(error => {
-                            console.error('Error fetching tarif:', error);
-                            biayaBebanInput.value = 0;
-                            hitungBiayaPemakaian();
-                        });
-                } else {
-                    biayaBebanInput.value = 0;
-                    hitungBiayaPemakaian();
-                }
+            noKontrol.addEventListener('change', function () {
+                fetch(`/get-tarif/${this.value}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        biayaBebanInput.value = formatAngka(data.biaya_beban);
+                        hitung();
+                    });
             });
+
+            function getMeterAwal() {
+                fetch(`/get-meter-awal?NoKontrol=${noKontrol.value}&Tahun=${tahun.value}&Bulan=${bulan.value}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        meterAwal.value = data.meter_akhir;
+                        hitung();
+                    });
+            }
+
+            noKontrol.addEventListener('change', getMeterAwal);
+            tahun.addEventListener('change', getMeterAwal);
+            bulan.addEventListener('change', getMeterAwal);
+
         });
     </script>
+
     @endsection
 </x-app-layout>

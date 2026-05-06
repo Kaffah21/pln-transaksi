@@ -1,152 +1,154 @@
 <x-app-layout>
-    @section('content')
-        <div class="py-12">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                <div class="bg-white overflow-hidden shadow-md rounded-lg">
-                    <div class="bg-gray-100 p-4 flex justify-between items-center">
-                        <h1 class="text-3xl font-bold">Jenis Tarif Pelanggan</h1>
-                        <a href="{{ route('tarif.create') }}"
-                            class="text-white px-4 py-2 rounded-md hover:bg-blue-600 flex items-center" style="background: #07acea">
-                            <i class="fas fa-plus fs-2 mr-2"></i> Tambah Jenis Pelanggan
-                        </a>
-                    </div>
+@section('content')
 
-                    <div class="p-6">
-                        @if (session('success'))
-                            <div class="bg-green-100 text-green-800 p-4 rounded-md mb-4">{{ session('success') }}</div>
-                        @endif
+<div class="p-4 sm:p-6 relative z-0">
 
-                        @if ($tarifs->isEmpty())
-                            <div class="text-center text-gray-500 mt-4">
-                                <img src="{{ asset('asset/data-kosong.jpg') }}" alt="Data Kosong"
-                                    class="mx-auto mt-2 w-64 h-auto">
-                            </div>
-                        @else
-                            <table class="table-auto w-full divide-y divide-gray-200">
-                                <thead>
-                                    <tr>
-                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Pelanggan</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Biaya Beban (Rp)</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tarif per KWh (VA)</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white divide-y divide-gray-200">
-                                    @foreach ($tarifs as $index => $tarif)
-                                        <tr>
-                                            <td class="px-6 py-4 whitespace-nowrap text-gray-700">{{ ($tarifs->currentPage() - 1) * $tarifs->perPage() + $loop->iteration }}</td>
-                                            <td class="px-6 py-4 whitespace-nowrap text-gray-700">{{ $tarif->Jenis_Plg }}</td>
-                                            <td class="px-6 py-4 whitespace-nowrap text-gray-700">Rp
-                                                {{ number_format($tarif->BiayaBeban, 2, ',', '.') }}</td>
-                                            <td class="px-6 py-4 whitespace-nowrap text-gray-700">
-                                                {{ number_format($tarif->TarifKWH) }} VA</td>
-                                            <td class="px-6 py-4 whitespace-nowrap text-gray-700">
-                                                <div class="relative inline-block text-left">
-                                                    <button type="button"
-                                                        class="inline-flex justify-center w-full rounded-md bg-white px-2 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none"
-                                                        data-dropdown-id="dropdown-{{ $tarif->id }}">
-                                                        <i class="fas fa-ellipsis-v"></i> <!-- Icon titik 3 tanpa border -->
-                                                    </button>
+    <!-- HEADER -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-3">
 
-                                                    <div id="dropdown-{{ $tarif->id }}"
-                                                        class="hidden origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
-                                                        style="z-index:10;">
-                                                        <div class="py-1" role="menu" aria-orientation="vertical"
-                                                            aria-labelledby="options-menu">
-                                                            <a href="{{ route('tarif.edit', $tarif) }}"
-                                                                class="text-gray-700 block px-4 py-2 text-sm"
-                                                                role="menuitem">Edit</a>
-                                                            {{-- <form action="{{ route('tarif.destroy', $tarif) }}" method="POST"
-                                                                class="inline" id="delete-form-{{ $tarif->id }}">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button type="button" 
-                                                                    class="text-red-500 block px-4 py-2 text-sm"
-                                                                    role="menuitem"
-                                                                    onclick="showConfirmModal({{ $tarif->id }})">Hapus</button>
-                                                            </form> --}}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+        <h1 class="text-xl sm:text-2xl font-semibold text-gray-800">
+            Jenis Tarif Pelanggan
+        </h1>
 
-                            {{-- pagination --}}
-                            <div class="mt-4">
-                                {{ $tarifs->links() }}
-                            </div>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endsection
+        <a href="{{ route('tarif.create') }}"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm sm:text-base">
+            + Tambah
+        </a>
 
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-
-    <!-- Modal Alert -->
-    <div id="confirmModal" class="fixed inset-0 bg-gray-500 bg-opacity-50 flex justify-center items-center hidden z-50">
-        <div class="bg-white p-6 rounded-lg shadow-lg w-96 text-center">
-            <h3 class="text-lg font-semibold mb-4">Konfirmasi Penghapusan</h3>
-            <p class="text-sm mb-4">Data ini sedang digunakan di beberapa tempat, jika dihapus akan menyebabkan error. Apakah Anda yakin ingin melanjutkan penghapusan?</p>
-            <div class="flex justify-center space-x-4">
-                <button id="confirmDeleteBtn" class="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600">Hapus</button>
-                <button id="cancelDeleteBtn" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600">Batal</button>
-            </div>
-        </div>
     </div>
 
-    <script>
-        let tarifIdToDelete = null;
+    <!-- TABLE CARD -->
+    <div class="bg-white rounded-xl shadow border overflow-hidden">
 
-        function showConfirmModal(tarifId) {
-            tarifIdToDelete = tarifId;
-            document.getElementById('confirmModal').classList.remove('hidden');
+        <div class="p-4">
+
+            @if (session('success'))
+                <div class="bg-green-100 text-green-700 px-4 py-2 rounded-lg mb-4 text-sm">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if ($tarifs->isEmpty())
+
+                <div class="text-center text-gray-500 py-10">
+                    <img src="{{ asset('asset/data-kosong.jpg') }}"
+                        class="mx-auto w-40 sm:w-64 mb-4">
+                    <p>Tidak ada data</p>
+                </div>
+
+            @else
+
+            <!-- TABLE WRAPPER -->
+            <div class="overflow-x-auto">
+
+                <table class="w-full min-w-[700px] text-sm text-gray-700">
+
+                    <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+                        <tr>
+                            <th class="px-4 py-3 text-left">No</th>
+                            <th class="px-4 py-3 text-left">Jenis Pelanggan</th>
+                            <th class="px-4 py-3 text-left">Biaya Beban</th>
+                            <th class="px-4 py-3 text-left">Tarif / KWh</th>
+                            <th class="px-4 py-3 text-left">Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y">
+
+                        @foreach ($tarifs as $tarif)
+                        <tr class="hover:bg-gray-50 transition">
+
+                            <td class="px-4 py-3">
+                                {{ ($tarifs->currentPage() - 1) * $tarifs->perPage() + $loop->iteration }}
+                            </td>
+
+                            <td class="px-4 py-3 font-medium">
+                                {{ $tarif->Jenis_Plg }}
+                            </td>
+
+                            <td class="px-4 py-3">
+                                Rp {{ rupiahFormat($tarif->BiayaBeban) }}
+                            </td>
+
+                            <td class="px-4 py-3">
+                                {{ rupiahFormat($tarif->TarifKWH) }} VA
+                            </td>
+
+                            <!-- ACTION -->
+                            <td class="px-4 py-3 relative">
+
+                                <button type="button"
+                                    class="text-gray-600 hover:text-black"
+                                    onclick="toggleDropdown({{ $tarif->id }})">
+                                    ⋮
+                                </button>
+
+                                <div id="dropdown-{{ $tarif->id }}"
+                                    class="hidden absolute right-0 mt-2 w-44 bg-white border rounded-lg shadow-xl z-[99999]">
+
+                                    <a href="{{ route('tarif.edit', $tarif) }}"
+                                        class="block px-4 py-2 hover:bg-gray-100">
+                                        Edit
+                                    </a>
+
+                                    <!-- Optional delete -->
+                                    {{-- 
+                                    <form action="{{ route('tarif.destroy', $tarif) }}" method="POST"
+                                        onsubmit="return confirm('Hapus data?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                    --}}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                        @endforeach
+
+                    </tbody>
+                </table>
+
+            </div>
+            @endif
+
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="p-4 flex justify-center sm:justify-end">
+            {{ $tarifs->links() }}
+        </div>
+
+    </div>
+
+</div>
+
+@endsection
+
+
+<!-- DROPDOWN SCRIPT (SAMA DENGAN TEMPLATE UTAMA) -->
+<script>
+function toggleDropdown(id) {
+    event.stopPropagation();
+
+    document.querySelectorAll('[id^="dropdown-"]').forEach(el => {
+        if (el.id !== 'dropdown-' + id) {
+            el.classList.add('hidden');
         }
+    });
 
-        document.getElementById('cancelDeleteBtn').addEventListener('click', function() {
-            document.getElementById('confirmModal').classList.add('hidden');
-        });
+    document.getElementById('dropdown-' + id).classList.toggle('hidden');
+}
 
-        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
-            if (tarifIdToDelete !== null) {
-                // Submit the form to delete the data
-                document.getElementById('delete-form-' + tarifIdToDelete).submit();
-                document.getElementById('confirmModal').classList.add('hidden');
-            }
-        });
+document.addEventListener('click', function() {
+    document.querySelectorAll('[id^="dropdown-"]').forEach(el => {
+        el.classList.add('hidden');
+    });
+});
+</script>
 
-        document.addEventListener("DOMContentLoaded", function() {
-            const dropdownButtons = document.querySelectorAll('[data-dropdown-id]');
-
-            dropdownButtons.forEach(button => {
-                button.addEventListener('click', function(event) {
-                    event.stopPropagation();
-                    const targetDropdownId = this.getAttribute('data-dropdown-id');
-                    const targetDropdown = document.getElementById(targetDropdownId);
-
-                    // Close other dropdowns
-                    document.querySelectorAll('[id^="dropdown-"]').forEach(dropdown => {
-                        if (dropdown.id !== targetDropdownId) {
-                            dropdown.classList.add('hidden');
-                        }
-                    });
-
-                    targetDropdown.classList.toggle('hidden');
-                });
-            });
-
-            // Close dropdowns if clicked outside
-            document.addEventListener('click', function() {
-                document.querySelectorAll('[id^="dropdown-"]').forEach(dropdown => {
-                    dropdown.classList.add('hidden');
-                });
-            });
-        });
-    </script>
 </x-app-layout>
