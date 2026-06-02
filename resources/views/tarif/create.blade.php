@@ -20,27 +20,43 @@
                                 @enderror
                             </div>
 
-                            <div class="mb-5">
-                                <label for="BiayaBeban" class="block text-gray-700 font-semibold mb-2">Biaya Beban
-                                    (Rp)</label>
-                                <input type="number" step="0.01" id="BiayaBeban" name="BiayaBeban" min="0"
-                                    class="w-full px-4 py-2 border border-gray-300 rounded-md @error('BiayaBeban') border-red-500 @enderror"
-                                    required>
-                                @error('BiayaBeban')
-                                    <div class="text-red-500 text-sm mt-1">{{ $message }}</div>
-                                @enderror
-                            </div>
+                           <div class="mb-5">
+    <label for="BiayaBeban" class="block text-gray-700 font-semibold mb-2">
+        Biaya Beban (Rp)
+    </label>
 
-                            <div class="mb-5">
-                                <label for="TarifKWH" class="block text-gray-700 font-semibold mb-2">Tarif per KWH
-                                    </label>
-                                <input type="number" step="0.01" id="TarifKWH" name="TarifKWH"
-                                    class="w-full px-4 py-2 border border-gray-300 rounded-md @error('TarifKWH') border-red-500 @enderror"
-                                    required min="0">
-                                @error('TarifKWH')
-                                    <div class="text-red-500 text-sm mt-1">{{ $message }}</div>
-                                @enderror
-                            </div>
+    <input 
+        type="text" 
+        id="BiayaBeban" 
+        name="BiayaBeban"
+        class="w-full px-4 py-2 border border-gray-300 rounded-md @error('BiayaBeban') border-red-500 @enderror"
+        placeholder="Contoh: 1.000.000"
+        required
+    >
+
+    @error('BiayaBeban')
+        <div class="text-red-500 text-sm mt-1">{{ $message }}</div>
+    @enderror
+</div>
+
+                           <div class="mb-5">
+    <label for="TarifKWH" class="block text-gray-700 font-semibold mb-2">
+        Tarif per KWH
+    </label>
+
+    <input 
+        type="text" 
+        id="TarifKWH" 
+        name="TarifKWH"
+        class="w-full px-4 py-2 border border-gray-300 rounded-md @error('TarifKWH') border-red-500 @enderror"
+        placeholder="Contoh: 1.500"
+        required
+    >
+
+    @error('TarifKWH')
+        <div class="text-red-500 text-sm mt-1">{{ $message }}</div>
+    @enderror
+</div>
 
                             <div class="flex justify-between mt-5">
                                 <a href="{{ route('tarif.index') }}"
@@ -54,4 +70,17 @@
             </div>
         </div>
     @endsection
+
+   <script>
+    function formatRupiah(input) {
+        input.addEventListener('input', function () {
+            let value = this.value.replace(/\D/g, '');
+            value = value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            this.value = value;
+        });
+    }
+
+    formatRupiah(document.getElementById('BiayaBeban'));
+    formatRupiah(document.getElementById('TarifKWH'));
+</script>
 </x-app-layout>

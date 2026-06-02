@@ -1,56 +1,78 @@
 <x-app-layout>
 
     @section('content')
-        <div class="py-8">
-            <div class="max-w-5xl mx-auto sm:px-6 lg:px-2">
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6 text-gray-900">
-                        <div class="flex h-screen">
 
-                            <!-- Main Content -->
-                            <div class="flex-1 p-10">
-                                <!-- Stats Cards -->
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                                    <div class="p-6 bg-white shadow-lg rounded-xl text-center hover:bg-blue-50 ">
-                                        <div class="flex items-center justify-center mb-4">
-                                            <i class="fas fa-users text-3xl text-blue-600"></i>
-                                        </div>
-                                        <h2 class="text-xl font-semibold text-gray-700">Pelanggan</h2>
-                                        <p class="text-2xl font-bold text-blue-600">{{ $totalPelanggans }}</p>
-                                    </div>
+    <div class="p-4 sm:p-6">
 
-                                    <div class="p-6 bg-white shadow-lg rounded-xl text-center hover:bg-yellow-40 ">
-                                        <div class="flex items-center justify-center mb-4">
-                                            <i class="fas fa-plug text-3xl text-yellow-400"></i>
-                                        </div>
-                                        <h2 class="text-xl font-semibold text-gray-700">Total Pemakaian</h2>
-                                        <p class="text-2xl font-bold text-yellow-400">{{ number_format($totalPemakaian, 0, ',', '.') }} KWh</p>
-                                    </div>
+        <!-- CONTAINER -->
+        <div class="max-w-7xl mx-auto">
 
-                                    <div class="p-6 bg-white shadow-lg rounded-xl text-center hover:bg-green-50 ">
-                                        <div class="flex items-center justify-center mb-4">
-                                            <i class="fas fa-money-bill-wave text-3xl text-green-600"></i>
-                                        </div>
-                                        <h2 class="text-xl font-semibold text-gray-700">Lunas</h2>
-                                        <p class="text-2xl font-bold text-green-600">{{ $lunas }}</p>
-                                    </div>
+            <!-- CARD WRAPPER -->
+            <div class="bg-white shadow-sm rounded-xl">
 
-                                    <div class="p-6 bg-white shadow-lg rounded-xl text-center hover:bg-red-50 ">
-                                        <div class="flex items-center justify-center mb-4">
-                                            <i class="fas fa-exclamation-triangle text-3xl text-red-600"></i>
-                                        </div>
-                                        <h2 class="text-xl font-semibold text-gray-700">Belum Dibayar</h2>
-                                        <p class="text-2xl font-bold text-red-600">{{ $belumBayar }}</p>
-                                    </div>
-                                </div>
+                <div class="p-4 sm:p-6">
 
+                    <!-- TITLE -->
+                    <h1 class="text-lg sm:text-xl font-semibold text-gray-800 mb-5">
+                        Dashboard
+                    </h1>
+
+                    <!-- STATS GRID -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+
+                        <!-- CARD 1 -->
+                        <div class="p-4 sm:p-5 bg-white border rounded-xl shadow hover:bg-blue-50 transition">
+                            <div class="flex items-center justify-between mb-3">
+                                <i class="fas fa-users text-xl sm:text-2xl text-blue-600"></i>
                             </div>
+                            <h2 class="text-sm sm:text-base text-gray-600">Pelanggan</h2>
+                            <p class="text-xl sm:text-2xl font-bold text-blue-600">
+                                {{ $totalPelanggans }}
+                            </p>
                         </div>
+
+                        <!-- CARD 2 -->
+                        <div class="p-4 sm:p-5 bg-white border rounded-xl shadow hover:bg-yellow-50 transition">
+                            <div class="flex items-center justify-between mb-3">
+                                <i class="fas fa-plug text-xl sm:text-2xl text-yellow-500"></i>
+                            </div>
+                            <h2 class="text-sm sm:text-base text-gray-600">Total Pemakaian</h2>
+                            <p class="text-xl sm:text-2xl font-bold text-yellow-500">
+                                {{ number_format($totalPemakaian, 0, ',', '.') }} KWh
+                            </p>
+                        </div>
+
+                        <!-- CARD 3 -->
+                        <div class="p-4 sm:p-5 bg-white border rounded-xl shadow hover:bg-green-50 transition">
+                            <div class="flex items-center justify-between mb-3">
+                                <i class="fas fa-money-bill-wave text-xl sm:text-2xl text-green-600"></i>
+                            </div>
+                            <h2 class="text-sm sm:text-base text-gray-600">Lunas</h2>
+                            <p class="text-xl sm:text-2xl font-bold text-green-600">
+                                {{ $lunas }}
+                            </p>
+                        </div>
+
+                        <!-- CARD 4 -->
+                        <div class="p-4 sm:p-5 bg-white border rounded-xl shadow hover:bg-red-50 transition">
+                            <div class="flex items-center justify-between mb-3">
+                                <i class="fas fa-exclamation-triangle text-xl sm:text-2xl text-red-600"></i>
+                            </div>
+                            <h2 class="text-sm sm:text-base text-gray-600">Belum Dibayar</h2>
+                            <p class="text-xl sm:text-2xl font-bold text-red-600">
+                                {{ $belumBayar }}
+                            </p>
+                        </div>
+
                     </div>
+
                 </div>
             </div>
         </div>
+    </div>
+
     @endsection
+
 
     <script>
         const ctx = document.getElementById('usageChart').getContext('2d');
@@ -68,4 +90,4 @@
             }
         });
     </script>
-    </x-app-layout>
+</x-app-layout>

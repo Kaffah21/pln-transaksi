@@ -1,163 +1,228 @@
 <x-app-layout>
+
 <style>
     @media print {
-        /* Sembunyikan semua elemen selain struk */
         body * {
             visibility: hidden;
         }
-        
+
         #struk, #struk * {
             visibility: visible;
         }
 
-        /* Sesuaikan ukuran untuk struk */
         #struk {
             position: absolute;
             top: 0;
-            left: 0;
-            width: 100%;
-            height: auto;
-            font-size: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            font-size: 11px;
+            font-family: monospace;
         }
     }
 </style>
 
-    @section('content')
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-md rounded p-6">
-                <h2 class="text-2xl font-bold mb-4">Pembayaran - No Kontrol: {{ $no_kontrol }}</h2>
+@section('content')
+<div class="py-12">
+    <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+        <div class="bg-white shadow-md rounded p-6">
 
-                @if ($tagihan->isEmpty())
-                    <p class="text-gray-500">Tidak ada tagihan untuk dibayar.</p>
-                @else
-                    @php
-                        $totalTagihan = $tagihan->sum(function($t) {
-                            return $t->BiayaPemakaian + $t->BiayaBebanPemakai;
-                        });
-                    @endphp
+            <h2 class="text-2xl font-bold mb-4">
+                Pembayaran - No Kontrol: {{ $no_kontrol }}
+            </h2>
 
-                    <form action="{{ route('pembayaran.bayar') }}" method="POST" id="form-bayar">
-                        @csrf
-                        <input type="hidden" name="no_kontrol" value="{{ $no_kontrol }}">
+            @if ($tagihan->isEmpty())
+                <p class="text-gray-500">Tidak ada tagihan untuk dibayar.</p>
+            @else
 
-                        <table class="table-auto w-full mb-6">
-                            <thead>
+                @php
+                    $totalTagihan = $tagihan->sum(function($t) {
+                        return (float)$t->BiayaPemakaian + (float)$t->BiayaBebanPemakai;
+                    });
+                @endphp
+
+                <form action="{{ route('pembayaran.bayar') }}" method="POST" id="form-bayar">
+                    @csrf
+                    <input type="hidden" name="no_kontrol" value="{{ $no_kontrol }}">
+
+                    {{-- TABLE --}}
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full border border-gray-200 rounded-lg text-sm">
+                            <thead class="bg-gray-800 text-white">
                                 <tr>
-                                    <th class="px-4 py-2">Tahun</th>
-                                    <th class="px-4 py-2">Bulan</th>
-                                    <th class="px-4 py-2">Jumlah Pakai</th>
-                                    <th class="px-4 py-2">Total Biaya</th>
+                                    <th class="px-4 py-3 text-left">Tahun</th>
+                                    <th class="px-4 py-3 text-left">Bulan</th>
+                                    <th class="px-4 py-3 text-right">Jumlah Pakai</th>
+                                    <th class="px-4 py-3 text-right">Total Biaya</th>
                                 </tr>
                             </thead>
-                            <tbody>
+
+                            <tbody class="divide-y divide-gray-200">
                                 @foreach ($tagihan as $t)
-                                    <tr>
-                                        <td class="px-4 py-2">{{ $t->Tahun }}</td>
-                                        <td class="px-4 py-2">{{ \Carbon\Carbon::createFromFormat('m', $t->Bulan)->translatedFormat('F') }}</td>
-                                        <td class="px-4 py-2">{{ $t->JumlahPakai }} kWh</td>
-                                        <td class="px-4 py-2">Rp {{ number_format($t->BiayaPemakaian + $t->BiayaBebanPemakai, 0, ',', '.') }}</td>
+                                    <tr class="hover:bg-gray-50 even:bg-gray-50">
+                                        <td class="px-4 py-3">{{ $t->Tahun }}</td>
+
+                                        <td class="px-4 py-3">
+                                            {{ \Carbon\Carbon::createFromFormat('m', $t->Bulan)->translatedFormat('F') }}
+                                        </td>
+
+                                        <td class="px-4 py-3 text-right">
+                                            {{ $t->JumlahPakai }} kWh
+                                        </td>
+
+                                        <td class="px-4 py-3 text-right font-medium">
+                                            Rp {{ number_format((float)$t->BiayaPemakaian + (float)$t->BiayaBebanPemakai, 0, ',', '.') }}
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
-
-                        <div class="mb-4">
-                            <label class="block font-medium mb-1">Total Tagihan</label>
-                            <input type="text" readonly value="Rp {{ number_format($totalTagihan, 0, ',', '.') }}"
-                                class="w-full bg-gray-100 border border-gray-300 rounded px-4 py-2">
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="block font-medium mb-1">Jumlah Dibayar</label>
-                            <input type="number" name="jumlah_bayar" id="jumlah_bayar"
-                                class="w-full border border-gray-300 rounded px-4 py-2" required>
-                        </div>
-
-                        <div class="mb-6">
-                            <label class="block font-medium mb-1">Kembalian</label>
-                            <input type="text" id="kembalian" readonly
-                                class="w-full bg-gray-100 border border-gray-300 rounded px-4 py-2">
-                        </div>
-
-                        <button type="button" id="btn-bayar"
-                            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded">
-                            Bayar
-                        </button>
-                    </form>
-
-                    {{-- Struk (hanya muncul saat print) --}}
-                    <div id="struk" class="hidden print:block bg-white p-4 mt-8 border border-gray-300 rounded text-sm">
-                        <h3 class="text-xl font-bold mb-2">Bukti Pembayaran</h3>
-                        <p>No Kontrol: {{ $no_kontrol }}</p>
-                        <p>Tanggal: <span id="tanggal-struk"></span></p>
-                        <hr class="my-2">
-                        <table class="w-full text-left mb-2">
-                            <thead>
-                                <tr>
-                                    <th>Tahun</th>
-                                    <th>Bulan</th>
-                                    <th>Jumlah Pakai</th>
-                                    <th>Total Biaya</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($tagihan as $t)
-                                    <tr>
-                                        <td>{{ $t->Tahun }}</td>
-                                        <td>{{ \Carbon\Carbon::createFromFormat('m', $t->Bulan)->translatedFormat('F') }}</td>
-                                        <td>{{ $t->JumlahPakai }} kWh</td>
-                                        <td>Rp {{ number_format($t->BiayaPemakaian + $t->BiayaBebanPemakai, 0, ',', '.') }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                        <p><strong>Total Tagihan:</strong> Rp {{ number_format($totalTagihan, 0, ',', '.') }}</p>
-                        <p><strong>Dibayar:</strong> <span id="dibayar-struk"></span></p>
-                        <p><strong>Kembalian:</strong> <span id="kembalian-struk"></span></p>
                     </div>
 
-                    {{-- Script --}}
-                    <script>
-                        const jumlahBayar = document.getElementById('jumlah_bayar');
-                        const kembalian = document.getElementById('kembalian');
-                        const total = {{ $totalTagihan }};
-                        const btnBayar = document.getElementById('btn-bayar');
+                    {{-- TOTAL --}}
+                    <div class="mt-4">
+                        <label class="block font-medium mb-1">Total Tagihan</label>
+                        <input type="text" readonly
+                            value="Rp {{ number_format((float)$totalTagihan, 0, ',', '.') }}"
+                            class="w-full bg-gray-100 border border-gray-300 rounded px-4 py-2">
+                    </div>
 
-                        jumlahBayar.addEventListener('input', function () {
-                            const bayar = parseInt(this.value || 0);
-                            const kembali = bayar - total;
-                            kembalian.value = kembali >= 0 ? 'Rp ' + kembali.toLocaleString('id-ID') : '-';
-                        });
+                    {{-- BAYAR --}}
+                    <div class="mt-4">
+                        <label class="block font-medium mb-1">Jumlah Dibayar</label>
+                        <input type="number" name="jumlah_bayar" id="jumlah_bayar"
+                            class="w-full border border-gray-300 rounded px-4 py-2" required>
+                    </div>
 
-                        btnBayar.addEventListener('click', function (e) {
-    e.preventDefault(); // cegah form langsung submit
+                    {{-- KEMBALIAN --}}
+                    <div class="mt-4 mb-6">
+                        <label class="block font-medium mb-1">Kembalian</label>
+                        <input type="text" id="kembalian" readonly
+                            class="w-full bg-gray-100 border border-gray-300 rounded px-4 py-2">
+                    </div>
 
-    const bayar = parseInt(jumlahBayar.value || 0);
-    const kembali = bayar - total;
+                    <button type="button" id="btn-bayar"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                        Bayar
+                    </button>
+                </form>
 
-    if (isNaN(bayar) || bayar < total) {
-        alert("Jumlah bayar kurang dari total tagihan.");
-        return;
-    }
+                {{-- STRUK (THERMAL STYLE) --}}
+                <div id="struk" class="hidden bg-white p-4 mt-8 text-xs">
 
-    // Isi data ke struk
-    document.getElementById('tanggal-struk').textContent = new Date().toLocaleDateString('id-ID');
-    document.getElementById('dibayar-struk').textContent = 'Rp ' + bayar.toLocaleString('id-ID');
-    document.getElementById('kembalian-struk').textContent = 'Rp ' + kembali.toLocaleString('id-ID');
+                    <div class="text-center mb-2">
+                        <p class="font-bold text-sm">STRUK PEMBAYARAN</p>
+                        <p>Listrik Pascabayar</p>
+                    </div>
 
-    // Tampilkan struk & cetak
-    document.getElementById('struk').classList.remove('hidden');
-    window.print();
+                    <hr class="border-dashed my-2">
 
-    // Submit form setelah cetak
-    document.getElementById('form-bayar').submit();
-});
+                    <p>No Kontrol : {{ $no_kontrol }}</p>
+                    <p>Tanggal    : <span id="tanggal-struk"></span></p>
 
-                    </script>
-                @endif
-            </div>
+                    <hr class="border-dashed my-2">
+
+                    <table class="w-full text-xs">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Bulan</th>
+                                <th class="text-right">Pakai</th>
+                                <th class="text-right">Biaya</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach ($tagihan as $t)
+                                <tr>
+                                    <td>
+                                        {{ \Carbon\Carbon::createFromFormat('m', $t->Bulan)->translatedFormat('F') }}
+                                    </td>
+                                    <td class="text-right">
+                                        {{ $t->JumlahPakai }} kWh
+                                    </td>
+                                    <td class="text-right">
+                                        Rp {{ number_format((float)$t->BiayaPemakaian + (float)$t->BiayaBebanPemakai, 0, ',', '.') }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+
+                    <hr class="border-dashed my-2">
+
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span>Total</span>
+                            <span>Rp {{ number_format((float)$totalTagihan, 0, ',', '.') }}</span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span>Dibayar</span>
+                            <span id="dibayar-struk"></span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span>Kembalian</span>
+                            <span id="kembalian-struk"></span>
+                        </div>
+                    </div>
+
+                    <hr class="border-dashed my-2">
+
+                    <div class="text-center mt-2">
+                        <p>Terima kasih 🙏</p>
+                        <p class="text-[10px]">Transaksi berhasil</p>
+                    </div>
+                </div>
+
+                {{-- SCRIPT --}}
+                <script>
+                    const jumlahBayar = document.getElementById('jumlah_bayar');
+                    const kembalian = document.getElementById('kembalian');
+                    const total = {{ $totalTagihan }};
+                    const btnBayar = document.getElementById('btn-bayar');
+
+                    jumlahBayar.addEventListener('input', function () {
+                        const bayar = parseInt(this.value || 0);
+                        const kembali = bayar - total;
+
+                        kembalian.value = kembali >= 0
+                            ? 'Rp ' + kembali.toLocaleString('id-ID')
+                            : 'Rp 0';
+                    });
+
+                    btnBayar.addEventListener('click', function (e) {
+                        e.preventDefault();
+
+                        const bayar = parseInt(jumlahBayar.value || 0);
+                        const kembali = bayar - total;
+
+                        if (isNaN(bayar) || bayar < total) {
+                            alert("Jumlah bayar kurang dari total tagihan.");
+                            return;
+                        }
+
+                        document.getElementById('tanggal-struk').textContent =
+                            new Date().toLocaleDateString('id-ID');
+
+                        document.getElementById('dibayar-struk').textContent =
+                            'Rp ' + bayar.toLocaleString('id-ID');
+
+                        document.getElementById('kembalian-struk').textContent =
+                            'Rp ' + kembali.toLocaleString('id-ID');
+
+                        document.getElementById('struk').classList.remove('hidden');
+
+                        window.print();
+
+                        document.getElementById('form-bayar').submit();
+                    });
+                </script>
+
+            @endif
         </div>
     </div>
-    @endsection
+</div>
+@endsection
+
 </x-app-layout>
